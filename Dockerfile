@@ -1,16 +1,20 @@
-# Start from a base image with Python already installed
 FROM python:3.11-slim
 
-# Create and switch to a working directory inside the image
+# Clean logs, no .pyc files, and headless plotting for matplotlib
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    MPLBACKEND=Agg
+
 WORKDIR /app
 
-# Copy your dependency list first (this lets Docker cache this layer
-# so rebuilds are faster when only your code changes, not your dependencies)
+# Only needed if your script still calls export_graphviz() or plot_model()
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    graphviz \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Now copy the rest of your project code
 COPY . .
 
-# What runs when a container starts from this image
-CMD ["python", "Final_Project.py"]
+CMD ["python", "Final_project.py"]
